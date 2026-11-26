@@ -1,0 +1,36 @@
+[
+  {
+    "id": "bad_default",
+    "op": "declare",
+    "data": {
+      "role": "consumer",
+      "shape": {
+        "fields": {
+          "priority": {
+            "type": "integer",
+            "default": true
+          }
+        }
+      },
+      "principal": "bad",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "sample_bad_sample",
+    "op": "sample",
+    "data": {
+      "sample": "bad_sample",
+      "tick": 5,
+      "payload": {
+        "phase": "held",
+        "station_token": "t",
+        "priority": true
+      },
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  }
+]

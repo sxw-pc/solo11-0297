@@ -1,0 +1,156 @@
+[
+  {
+    "id": "yard_v1",
+    "op": "declare",
+    "data": {
+      "role": "producer",
+      "shape": {
+        "fields": {
+          "phase": {
+            "type": {
+              "enum": [
+                "queued",
+                "held"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "required": false
+          },
+          "station_token": {
+            "type": "string",
+            "owner": "control"
+          }
+        }
+      },
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "yard_v2",
+    "op": "declare",
+    "data": {
+      "role": "producer",
+      "shape": {
+        "fields": {
+          "state": {
+            "type": {
+              "enum": [
+                "queued",
+                "paused"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "required": false
+          }
+        }
+      },
+      "principal": "yard",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "platform_v1",
+    "op": "declare",
+    "data": {
+      "role": "consumer",
+      "shape": {
+        "fields": {
+          "state": {
+            "type": "string",
+            "aliases": [
+              "phase"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "default": 1
+          }
+        }
+      },
+      "principal": "platform",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "platform_v2",
+    "op": "declare",
+    "data": {
+      "role": "consumer",
+      "shape": {
+        "fields": {
+          "state": {
+            "type": {
+              "enum": [
+                "queued",
+                "paused"
+              ]
+            },
+            "aliases": [
+              "phase"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "default": 1
+          }
+        }
+      },
+      "principal": "platform",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "sample_held",
+    "op": "sample",
+    "data": {
+      "sample": "held",
+      "tick": 3,
+      "payload": {
+        "phase": "held",
+        "station_token": "synth-gate"
+      },
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "sample_queued",
+    "op": "sample",
+    "data": {
+      "sample": "queued",
+      "tick": 7,
+      "payload": {
+        "phase": "queued",
+        "priority": 4,
+        "station_token": "synth-gate"
+      },
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "sample_modern",
+    "op": "sample",
+    "data": {
+      "sample": "modern",
+      "tick": 13,
+      "payload": {
+        "state": "paused"
+      },
+      "principal": "yard",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  }
+]

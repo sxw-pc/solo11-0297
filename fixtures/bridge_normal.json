@@ -1,0 +1,111 @@
+[
+  {
+    "id": "remap",
+    "op": "draft_bridge",
+    "data": {
+      "bridge": "remap",
+      "producer": {
+        "principal": "yard",
+        "rev": 1,
+        "subject": "arrival"
+      },
+      "consumer": {
+        "principal": "platform",
+        "rev": 2,
+        "subject": "arrival"
+      },
+      "source_shape": {
+        "fields": {
+          "phase": {
+            "type": {
+              "enum": [
+                "queued",
+                "held"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "required": false
+          },
+          "station_token": {
+            "type": "string",
+            "owner": "control"
+          }
+        }
+      },
+      "reader_shape": {
+        "fields": {
+          "state": {
+            "type": {
+              "enum": [
+                "queued",
+                "paused"
+              ]
+            },
+            "aliases": [
+              "phase"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "default": 1
+          }
+        }
+      },
+      "assignments": {
+        "state": {
+          "from": "phase",
+          "enum_map": {
+            "queued": "queued",
+            "held": "paused"
+          }
+        },
+        "priority": {
+          "from": "priority",
+          "fallback": 2
+        }
+      }
+    }
+  },
+  {
+    "id": "remap_missing",
+    "op": "attest_bridge",
+    "data": {
+      "bridge": "remap",
+      "witness": "without",
+      "payload": {
+        "phase": "held",
+        "station_token": "synth-gate"
+      },
+      "expected": {
+        "state": "paused",
+        "priority": 2
+      }
+    }
+  },
+  {
+    "id": "remap_present",
+    "op": "attest_bridge",
+    "data": {
+      "bridge": "remap",
+      "witness": "with_value",
+      "payload": {
+        "phase": "queued",
+        "priority": 4,
+        "station_token": "synth-gate"
+      },
+      "expected": {
+        "state": "queued",
+        "priority": 4
+      }
+    }
+  },
+  {
+    "id": "remap_approved",
+    "op": "approve_bridge",
+    "data": {
+      "bridge": "remap"
+    }
+  }
+]

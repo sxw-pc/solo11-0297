@@ -1,0 +1,22 @@
+[
+  {
+    "id": "reserve_backwards",
+    "op": "reserve",
+    "data": {
+      "window": "backwards",
+      "role": "producer",
+      "start": 6,
+      "stop": 5,
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "cancel_unknown",
+    "op": "cancel",
+    "data": {
+      "window": "backwards"
+    }
+  }
+]

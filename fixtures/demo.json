@@ -1,0 +1,576 @@
+[
+  {
+    "id": "yard_v1",
+    "op": "declare",
+    "data": {
+      "role": "producer",
+      "shape": {
+        "fields": {
+          "phase": {
+            "type": {
+              "enum": [
+                "queued",
+                "held"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "required": false
+          },
+          "station_token": {
+            "type": "string",
+            "owner": "control"
+          }
+        }
+      },
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "yard_v2",
+    "op": "declare",
+    "data": {
+      "role": "producer",
+      "shape": {
+        "fields": {
+          "state": {
+            "type": {
+              "enum": [
+                "queued",
+                "paused"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "required": false
+          }
+        }
+      },
+      "principal": "yard",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "platform_v1",
+    "op": "declare",
+    "data": {
+      "role": "consumer",
+      "shape": {
+        "fields": {
+          "state": {
+            "type": "string",
+            "aliases": [
+              "phase"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "default": 1
+          }
+        }
+      },
+      "principal": "platform",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "platform_v2",
+    "op": "declare",
+    "data": {
+      "role": "consumer",
+      "shape": {
+        "fields": {
+          "state": {
+            "type": {
+              "enum": [
+                "queued",
+                "paused"
+              ]
+            },
+            "aliases": [
+              "phase"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "default": 1
+          }
+        }
+      },
+      "principal": "platform",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "sample_held",
+    "op": "sample",
+    "data": {
+      "sample": "held",
+      "tick": 3,
+      "payload": {
+        "phase": "held",
+        "station_token": "synth-gate"
+      },
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "sample_queued",
+    "op": "sample",
+    "data": {
+      "sample": "queued",
+      "tick": 7,
+      "payload": {
+        "phase": "queued",
+        "priority": 4,
+        "station_token": "synth-gate"
+      },
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "sample_modern",
+    "op": "sample",
+    "data": {
+      "sample": "modern",
+      "tick": 13,
+      "payload": {
+        "state": "paused"
+      },
+      "principal": "yard",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "bad_default",
+    "op": "declare",
+    "data": {
+      "role": "consumer",
+      "shape": {
+        "fields": {
+          "priority": {
+            "type": "integer",
+            "default": true
+          }
+        }
+      },
+      "principal": "bad",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "sample_bad_sample",
+    "op": "sample",
+    "data": {
+      "sample": "bad_sample",
+      "tick": 5,
+      "payload": {
+        "phase": "held",
+        "station_token": "t",
+        "priority": true
+      },
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "reserve_yard1",
+    "op": "reserve",
+    "data": {
+      "window": "yard1",
+      "role": "producer",
+      "start": 0,
+      "stop": 12,
+      "retain": 30,
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "activate_yard1",
+    "op": "activate",
+    "data": {
+      "window": "yard1",
+      "tick": 0
+    }
+  },
+  {
+    "id": "reserve_board1",
+    "op": "reserve",
+    "data": {
+      "window": "board1",
+      "role": "consumer",
+      "start": 0,
+      "stop": 13,
+      "principal": "platform",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "activate_board1",
+    "op": "activate",
+    "data": {
+      "window": "board1",
+      "tick": 1
+    }
+  },
+  {
+    "id": "reserve_yard2",
+    "op": "reserve",
+    "data": {
+      "window": "yard2",
+      "role": "producer",
+      "start": 10,
+      "stop": 30,
+      "principal": "yard",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "activate_yard2",
+    "op": "activate",
+    "data": {
+      "window": "yard2",
+      "tick": 10
+    }
+  },
+  {
+    "id": "reserve_board2",
+    "op": "reserve",
+    "data": {
+      "window": "board2",
+      "role": "consumer",
+      "start": 12,
+      "stop": 20,
+      "principal": "platform",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "transitive_block",
+    "op": "activate",
+    "data": {
+      "window": "board2",
+      "tick": 12
+    }
+  },
+  {
+    "id": "remap",
+    "op": "draft_bridge",
+    "data": {
+      "bridge": "remap",
+      "producer": {
+        "principal": "yard",
+        "rev": 1,
+        "subject": "arrival"
+      },
+      "consumer": {
+        "principal": "platform",
+        "rev": 2,
+        "subject": "arrival"
+      },
+      "source_shape": {
+        "fields": {
+          "phase": {
+            "type": {
+              "enum": [
+                "queued",
+                "held"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "required": false
+          },
+          "station_token": {
+            "type": "string",
+            "owner": "control"
+          }
+        }
+      },
+      "reader_shape": {
+        "fields": {
+          "state": {
+            "type": {
+              "enum": [
+                "queued",
+                "paused"
+              ]
+            },
+            "aliases": [
+              "phase"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "default": 1
+          }
+        }
+      },
+      "assignments": {
+        "state": {
+          "from": "phase",
+          "enum_map": {
+            "queued": "queued",
+            "held": "paused"
+          }
+        },
+        "priority": {
+          "from": "priority",
+          "fallback": 2
+        }
+      }
+    }
+  },
+  {
+    "id": "remap_missing",
+    "op": "attest_bridge",
+    "data": {
+      "bridge": "remap",
+      "witness": "without",
+      "payload": {
+        "phase": "held",
+        "station_token": "synth-gate"
+      },
+      "expected": {
+        "state": "paused",
+        "priority": 2
+      }
+    }
+  },
+  {
+    "id": "short_witnesses",
+    "op": "approve_bridge",
+    "data": {
+      "bridge": "remap"
+    }
+  },
+  {
+    "id": "remap_present",
+    "op": "attest_bridge",
+    "data": {
+      "bridge": "remap",
+      "witness": "with_value",
+      "payload": {
+        "phase": "queued",
+        "priority": 4,
+        "station_token": "synth-gate"
+      },
+      "expected": {
+        "state": "queued",
+        "priority": 4
+      }
+    }
+  },
+  {
+    "id": "remap_approved",
+    "op": "approve_bridge",
+    "data": {
+      "bridge": "remap"
+    }
+  },
+  {
+    "id": "activate_board2",
+    "op": "activate",
+    "data": {
+      "window": "board2",
+      "tick": 12
+    }
+  },
+  {
+    "id": "historical_delivery",
+    "op": "deliver",
+    "data": {
+      "producer_window": "yard1",
+      "consumer_window": "board2",
+      "tick": 14,
+      "sample": "held"
+    }
+  },
+  {
+    "id": "live_delivery",
+    "op": "deliver",
+    "data": {
+      "producer_window": "yard2",
+      "consumer_window": "board2",
+      "tick": 14,
+      "sample": "modern"
+    }
+  },
+  {
+    "id": "withdraw",
+    "op": "revoke_bridge",
+    "data": {
+      "bridge": "remap"
+    }
+  },
+  {
+    "id": "blocked_delivery",
+    "op": "deliver",
+    "data": {
+      "producer_window": "yard1",
+      "consumer_window": "board2",
+      "tick": 15,
+      "sample": "queued"
+    }
+  },
+  {
+    "id": "remap2",
+    "op": "draft_bridge",
+    "data": {
+      "bridge": "remap2",
+      "producer": {
+        "principal": "yard",
+        "rev": 1,
+        "subject": "arrival"
+      },
+      "consumer": {
+        "principal": "platform",
+        "rev": 2,
+        "subject": "arrival"
+      },
+      "source_shape": {
+        "fields": {
+          "phase": {
+            "type": {
+              "enum": [
+                "queued",
+                "held"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "required": false
+          },
+          "station_token": {
+            "type": "string",
+            "owner": "control"
+          }
+        }
+      },
+      "reader_shape": {
+        "fields": {
+          "state": {
+            "type": {
+              "enum": [
+                "queued",
+                "paused"
+              ]
+            },
+            "aliases": [
+              "phase"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "default": 1
+          }
+        }
+      },
+      "assignments": {
+        "state": {
+          "from": "phase",
+          "enum_map": {
+            "queued": "queued",
+            "held": "paused"
+          }
+        },
+        "priority": {
+          "from": "priority",
+          "fallback": 2
+        }
+      }
+    }
+  },
+  {
+    "id": "remap2_missing",
+    "op": "attest_bridge",
+    "data": {
+      "bridge": "remap2",
+      "witness": "without",
+      "payload": {
+        "phase": "held",
+        "station_token": "synth-gate"
+      },
+      "expected": {
+        "state": "paused",
+        "priority": 2
+      }
+    }
+  },
+  {
+    "id": "remap2_present",
+    "op": "attest_bridge",
+    "data": {
+      "bridge": "remap2",
+      "witness": "with_value",
+      "payload": {
+        "phase": "queued",
+        "priority": 4,
+        "station_token": "synth-gate"
+      },
+      "expected": {
+        "state": "queued",
+        "priority": 4
+      }
+    }
+  },
+  {
+    "id": "remap2_approved",
+    "op": "approve_bridge",
+    "data": {
+      "bridge": "remap2"
+    }
+  },
+  {
+    "id": "reserve_board3",
+    "op": "reserve",
+    "data": {
+      "window": "board3",
+      "role": "consumer",
+      "start": 20,
+      "stop": 29,
+      "principal": "platform",
+      "rev": 2,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "activate_board3",
+    "op": "activate",
+    "data": {
+      "window": "board3",
+      "tick": 20
+    }
+  },
+  {
+    "id": "recovered_delivery",
+    "op": "deliver",
+    "data": {
+      "producer_window": "yard1",
+      "consumer_window": "board3",
+      "tick": 20,
+      "sample": "queued"
+    }
+  }
+]

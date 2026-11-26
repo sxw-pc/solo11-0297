@@ -1,0 +1,22 @@
+[
+  {
+    "id": "reserve_standalone",
+    "op": "reserve",
+    "data": {
+      "window": "standalone",
+      "role": "producer",
+      "start": 2,
+      "stop": 5,
+      "principal": "yard",
+      "rev": 1,
+      "subject": "arrival"
+    }
+  },
+  {
+    "id": "cancel_standalone",
+    "op": "cancel",
+    "data": {
+      "window": "standalone"
+    }
+  }
+]

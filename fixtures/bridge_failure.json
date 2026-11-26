@@ -1,0 +1,66 @@
+[
+  {
+    "id": "incomplete_map",
+    "op": "draft_bridge",
+    "data": {
+      "bridge": "partial",
+      "producer": {
+        "principal": "yard",
+        "rev": 1,
+        "subject": "arrival"
+      },
+      "consumer": {
+        "principal": "platform",
+        "rev": 2,
+        "subject": "arrival"
+      },
+      "source_shape": {
+        "fields": {
+          "phase": {
+            "type": {
+              "enum": [
+                "queued",
+                "held"
+              ]
+            }
+          },
+          "priority": {
+            "type": "integer",
+            "required": false
+          },
+          "station_token": {
+            "type": "string",
+            "owner": "control"
+          }
+        }
+      },
+      "reader_shape": {
+        "fields": {
+          "state": {
+            "type": {
+              "enum": [
+                "queued",
+                "paused"
+              ]
+            },
+            "aliases": [
+              "phase"
+            ]
+          },
+          "priority": {
+            "type": "integer",
+            "default": 1
+          }
+        }
+      },
+      "assignments": {
+        "state": {
+          "from": "phase",
+          "enum_map": {
+            "held": "paused"
+          }
+        }
+      }
+    }
+  }
+]
