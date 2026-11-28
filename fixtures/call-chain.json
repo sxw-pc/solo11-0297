@@ -1,0 +1,17 @@
+{
+  "handlers": [
+    {"id":"open-local", "operation":"open", "input":"code", "output":"local-code", "behavior":"preserve", "rank":1,"enabled":true},
+    {"id":"open-canonical", "operation":"open", "input":"code", "output":"shared-code", "behavior":"preserve", "rank":2,"enabled":true},
+    {"id":"open-numeric", "operation":"open", "input":"code", "output":"shared-count", "behavior":"integer", "rank":3,"enabled":true},
+    {"id":"board-local", "operation":"board", "input":"local-code", "output":"local-code", "behavior":"preserve", "rank":1,"enabled":true},
+    {"id":"board-code", "operation":"board", "input":"shared-code", "output":"shared-code", "behavior":"preserve", "rank":2,"enabled":true},
+    {"id":"board-count", "operation":"board", "input":"shared-count", "output":"shared-count", "behavior":"preserve", "rank":3,"enabled":true},
+    {"id":"journal-code", "operation":"journal", "input":"shared-code", "output":"shared-code", "behavior":"preserve", "rank":1,"enabled":true},
+    {"id":"journal-count", "operation":"journal", "input":"shared-count", "output":"shared-count", "behavior":"preserve", "rank":2,"enabled":true}
+  ],
+  "calls": [
+    {"request":"P", "operation":"open", "value":{"type":"code","value":"007"}},
+    {"request":"board-preview", "operation":"board", "value":{"type":"local-code","value":"007"}},
+    {"request":"journal-preview", "operation":"journal", "value":{"type":"local-code","value":"007"}}
+  ]
+}
