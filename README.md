@@ -45,3 +45,5 @@ python -B -m schema_relay --db windows.sqlite windows fixtures/windows_failure.j
 ## 运行边界
 
 按单主题模拟站点合同。时间、身份与审批由本地合成收据提供。源库包含原始载荷和私有原始字段，业务可见性约束只作用于投递结果。消费者只接收声明字段。桥按单跳工作，类型模型限于声明的 JSON 代数。审计校验可复现性和物化状态，信任原始收据库。
+
+中间件线缆字节验收 `python -B -m message_wire fixtures/message-wire.json` 按实际序列化字节传给订阅端并核对负载摘要。
