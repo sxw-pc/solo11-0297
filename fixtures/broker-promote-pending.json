@@ -1,0 +1,19 @@
+{
+  "acknowledged": [
+    {"sequence": 7, "value": "booked-7"},
+    {"sequence": 8, "value": "booked-8"},
+    {"sequence": 9, "value": "booked"}
+  ],
+  "replicas": [
+    {"replica": "a", "ready": false, "term": 1,
+     "records": [{"sequence": 8, "value": "booked-8", "term": 1},
+                 {"sequence": 9, "value": "booked", "term": 1},
+                 {"sequence": 10, "value": "staged-10", "term": 1}]},
+    {"replica": "b", "ready": true, "term": 1, "records": [],
+     "commitments": [{"sequence": 9, "value": "booked", "term": 1, "receipt": "a:9"}]},
+    {"replica": "c", "ready": true, "term": 1,
+     "records": [{"sequence": 9, "value": "draft", "term": 1},
+                 {"sequence": 10, "value": "draft-10", "term": 1},
+                 {"sequence": 11, "value": "draft-11", "term": 1}]}
+  ]
+}

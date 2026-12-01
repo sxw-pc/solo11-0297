@@ -1,0 +1,35 @@
+{
+  "acknowledged": [
+    {"sequence": 7, "value": "booked-7", "term": 1, "receipt": "a:7"},
+    {"sequence": 8, "value": "booked-8", "term": 1, "receipt": "a:8"},
+    {"sequence": 9, "value": "booked", "term": 1, "receipt": "a:9"}
+  ],
+  "delivered": [[7, "booked-7"], [8, "booked-8"], [9, "booked"]],
+  "replicas": [
+    {"replica": "a", "ready": false, "term": 1,
+     "records": [{"sequence": 7, "value": "booked-7", "term": 1},
+                 {"sequence": 8, "value": "booked-8", "term": 1},
+                 {"sequence": 9, "value": "booked", "term": 1}]},
+    {"replica": "b", "ready": true, "term": 1,
+     "records": [{"sequence": 7, "value": "booked-7", "term": 1},
+                 {"sequence": 8, "value": "booked-8", "term": 1},
+                 {"sequence": 9, "value": "booked", "term": 1}],
+     "commitments": [{"sequence": 9, "value": "booked", "term": 1, "receipt": "a:9"}]},
+    {"replica": "c", "ready": true, "term": 2,
+     "records": [{"sequence": 9, "value": "draft", "term": 2},
+                 {"sequence": 10, "value": "draft-10", "term": 2},
+                 {"sequence": 11, "value": "draft-11", "term": 2}]}
+  ],
+  "commands": [
+    {"op": "promote"},
+    {"op": "publish", "producer": "yard", "token": "t10", "value": "boarded", "sequence": 10},
+    {"op": "reconnect", "replica": "a",
+     "records": [{"sequence": 7, "value": "booked-7", "term": 1},
+                 {"sequence": 8, "value": "booked-8", "term": 1},
+                 {"sequence": 9, "value": "booked", "term": 1},
+                 {"sequence": 10, "value": "staged-10", "term": 1}]},
+    {"op": "retry", "message": {"producer": "yard", "token": "t10", "value": "boarded"}},
+    {"op": "promote"},
+    {"op": "read"}
+  ]
+}

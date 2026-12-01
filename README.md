@@ -49,3 +49,11 @@ python -B -m schema_relay --db windows.sqlite windows fixtures/windows_failure.j
 ## Local broker operations
 
 Run `python -B -m broker_ops allow fixtures/broker-allow.json` to exercise a producer credit budget. `python -B -m broker_ops --help` lists the consumer assignment, keyed segment compaction and replica-promotion operations. `tests/test_broker_ops.py` exercises each operation with local synthetic messages.
+
+### Replica promotion and safe prefix recovery
+
+`promote` accepts `replicas` plus either `acknowledged` (the success receipts a producer already holds) or a `barrier` with a `quorum`. Each ready replica log is matched against the acknowledged prefix by sequence and value; a longer log that diverges inside that prefix cannot lead, because holding a higher sequence — or every position existing somewhere — does not establish the order already promised. The selected replica must also carry a `commitments` proof from the same term and receipt as the acknowledged head; a proof from another term keeps the broker read-only until the correct proof arrives. Only the acknowledged prefix is returned as `read_prefix`, and `next_sequence` is the first writable position, or `null` while read-only.
+
+An alternative is a takeover barrier: a majority of the fresh quorum must hold or `confirm` the original commitment (`head` and `value`). Until they do, the quorum stays read-only; once they agree, the broker reads and writes from the confirmed boundary. `fixtures/broker-promote.json` and `fixtures/broker-promote-pending.json` demo both outcomes.
+
+`fixtures/broker-promote-session.json` (or a document with `commands`) drives one term change through `Session`: `promote`, `publish`, `retry`, `reconnect`, `confirm` and `read`. After B takes over and writes sequence 10, the old leader A can reconnect: its unacknowledged tail is discarded, its acknowledged prefix is preserved, a repeated producer request returns the same receipt instead of appending again, and A cannot take the term back. `Session.snapshot()` is the document to hand back after a controller restart. Nothing here uses the network.
