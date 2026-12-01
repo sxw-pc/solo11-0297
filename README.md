@@ -49,3 +49,23 @@ python -B -m schema_relay --db windows.sqlite windows fixtures/windows_failure.j
 ## Offline broker delivery exercises
 
 `python -B -m delivery_ops due fixtures/delivery-due.json` selects due scheduled messages. Additional commands `batch` and `dispatch` model ordered handler batches and subscriptions at emission time. `tests/test_delivery_ops.py` has local synthetic inputs for all three workflows.
+
+### Quarantined batch recovery
+
+A FIFO `batch` that cannot apply one message still quarantines the whole batch with its balance untouched. `recover` no longer forces a full resend: it plans one executable flow inside the scope signed by the duty holder and then runs that flow through the same real handler path (`delivery_ops/handler.py`). A quarantined batch holds at most eight messages.
+
+- Messages flagged `"movable": true` may be inserted at any legal position; the others keep their receipt order. Explicit `before` pairs (for example `[["A", "B"]]`) stay binding whenever both endpoints are selected, so a dependency is never executed after the item that depends on it is skipped.
+- `contract.kind = "full"` is the flow-duty cleanup contract: every quarantined message must run in one atomic transaction. If no legal order keeps the balance inside each step limit, the contract is refused with `ok: false` and nothing is journaled.
+- `contract.kind = "reserved"` with an integer `reserve` is the balance-protection contract: the largest feasible scope whose closing balance reaches the reserve closes this shift; the rest stays quarantined for the next shift. Failure codes distinguish `illegal_order`, `balance_out_of_range` and `reserve_unreachable`.
+- Plans are found by replaying candidate sequences step by step through `handler.apply` — never by trying each item from the original balance and never by approving an intermediate violation from the final net delta. Every committed step calls the real handler again, so changing a message `limit` changes what recovery can actually close; if the signed plan becomes infeasible, an alternative legal plan is searched before refusing.
+- With `--ledger PATH`, FIFO batches, recovery transactions and per-step balances are durably journaled (atomic temp-file replace). A recovery only moves the committed balance at close time; a process that vanishes beforehand leaves a `prepared` entry that the next ledger open rolls back, so a retry never applies a step twice. `history` returns a batch's committed records with the balances confirmed at that batch's time, never overwritten by the current net balance.
+
+```sh
+python -B -m delivery_ops batch fixtures/delivery-batch.json --ledger journal.json
+python -B -m delivery_ops recover fixtures/delivery-recover.json --ledger journal.json
+python -B -m delivery_ops recover fixtures/delivery-recover-reserved.json --ledger journal.json
+echo '{"batch_id":"Q"}' > history.json
+python -B -m delivery_ops history history.json --ledger journal.json
+```
+
+For the synthetic four-item batch B(-5,10), C(+4,10), A(+2,10, movable), D(+3,6, movable) starting at balance 4 with `A` before `B`, the full contract closes A,B,D,C at 8; the reserved-9 contract closes A,C at 10 and leaves B and D quarantined (no three-item legal scope reaches 9). Lowering D's limit to 3 makes the full contract unsatisfiable; lowering C's limit to 9 makes the reserved contract close the alternative order C,A at 10. `tests/test_recovery.py` covers both contracts, both limit changes, precedence and lower-bound refusals, and crash-before-close retry.

@@ -1,0 +1,38 @@
+{
+  "batch_id": "Q",
+  "balance": 4,
+  "before": [
+    [
+      "A",
+      "B"
+    ]
+  ],
+  "messages": [
+    {
+      "id": "B",
+      "delta": -5,
+      "limit": 10
+    },
+    {
+      "id": "C",
+      "delta": 4,
+      "limit": 10
+    },
+    {
+      "id": "A",
+      "delta": 2,
+      "limit": 10,
+      "movable": true
+    },
+    {
+      "id": "D",
+      "delta": 3,
+      "limit": 6,
+      "movable": true
+    }
+  ],
+  "contract": {
+    "kind": "reserved",
+    "reserve": 9
+  }
+}
