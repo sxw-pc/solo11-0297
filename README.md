@@ -46,4 +46,33 @@ python -B -m schema_relay --db windows.sqlite windows fixtures/windows_failure.j
 
 按单主题模拟站点合同。时间、身份与审批由本地合成收据提供。源库包含原始载荷和私有原始字段，业务可见性约束只作用于投递结果。消费者只接收声明字段。桥按单跳工作，类型模型限于声明的 JSON 代数。审计校验可复现性和物化状态，信任原始收据库。
 
-运行独立合成回调入口 `python -B -m call_chain fixtures/call-chain.json`：三次逐笔的实际处理与结果写入可选 SQLite。
+运行独立合成回调入口 `python -B -m call_chain fixtures/call-chain.json`：三次逐笔的实际处理与结果写入可选 SQLite（第二个参数为库路径，缺省 `:memory:`），输出与改造前逐字节一致。
+
+## 完整开单链（call_chain 链模式）
+
+`registry.resolve` 仍是“单次请求按操作、输入类型、启用状态与 `(rank, id)` 优先顺序选首个回调”的原语，`dispatch.invoke` 仍运行首个匹配并冻结首个成功回执，原 `fixtures/call-chain.json` 的三笔调用不变。
+
+新增的开单链在同一套回调上增加**命名空间维度**与**整案承诺边界**，状态全部落在本地 SQLite：
+
+- **宣告**：`registry.announce_openers(handlers, {'type':'code','value':'007'})`（或 `dispatch.declare_open`）在接受开单前公布每个启用 opener 可能返回的 `(type, namespace)` 集合。宣告是纯选择，不执行回调、不写回执。
+- **实际句柄**：`dispatch.open_case(..., authorization=..., choose=...)` 由合成业务方在 opener 实际执行时选择命名空间（`choose` 必须在宣告集合内，否则 `namespace_not_declared`）。opener 经真实 `registry.handle` 执行；调度器此时才知道实际句柄 `{type, namespace, value}`。
+- **两端兑现**：`dispatch.settle_case(db, handlers, case_id)` 先按实际句柄的**类型+命名空间**解析 `board` 与 `journal` 两个当前启用回调，再各自真实执行；每份回复都校验类型、命名空间与句柄值（同类型的北/南回执不能拼用，违例 `terminal_namespace_mismatch`）。两份终端回执与正式完成回执在同一事务提交；任一不符在提交前拒绝，不留部分终端完成。已完成案重复 `settle_case` 只回放冻结回执（`replayed: true`），不再执行回调。
+- **回读**：`dispatch.inspect_case(db, handlers, case_id)` 同时给出开单时快照 `routes_at_open`（宣告当时的末端可用性）与按当前注册表计算的 `routes_now`（此刻能否实际办理），以及暂存凭证、终端回执和完成回执；`fetch_staging(db, token)` 单独查询原码暂存凭证。
+
+`fixtures/call-chain.json` 的演练注册表（同一初始注册表、同一 `007` 输入）包含两份相互独立的业务授权：
+
+| 授权 | opener | 宣告的实际返回 | 承诺与提交边界 |
+| --- | --- | --- | --- |
+| `numeric`（班组实数报工） | `open-numeric`（`behavior: integer`） | `shared-count/北`，实际值整数 `7` | 开单前 `registry.preflight` 必须覆盖该 opener 宣告的**所有**分支且两端路线齐备；否则 `commitment_route_incomplete`，opener 不执行、无案行。不产生暂存凭证；成功后查到整数 `7` 与北两端结果。 |
+| `preserve`（票据岗原码保留） | `open-canonical`（`behavior: preserve`） | `shared-code/北` 或 `shared-code/南`，值始终为字符串 `007` | 允许开单并签发一张业务可见、可查询的 `STG-<case>` 原码暂存凭证（仅证明已取得原码句柄）。北句柄两端齐备可直接正式完成；南句柄初始只有看板 `board-code-south`、记载 `journal-code-south` 禁用，故只成立暂存；合法加入南记载能力后必须对**同一 case、同一句柄、同一凭证**续作，禁止另开新案替换。 |
+
+`open-local`（`local-code/本地`）不属于任一链授权，仍是原逐笔入口 `P` 的首选；它只有 `board-local` 可接，`journal` 对 `local-code` 无处理者，单独走原始首选或只按型别凑处理者都无法兑现整案。
+
+时序回归：
+
+```sh
+python -B -m unittest discover -s tests -t . -v
+python -B -m call_chain.drill fixtures/call-chain-drill.json drill.sqlite
+```
+
+`tests/test_call_chain_chain.py` 用内存库与文件 SQLite 覆盖：宣告不落回执、整数 7 正北完成、原码北完成且暂存凭证留存、北案被替换为同型同值南命名空间记载回复时原子拒绝伪合并、缺末端时提交前挡住、numeric 移走 `journal-count` 后开单前拒签（opener 零调用）、preserve 南暂存→启用 `journal-code-south`→同一暂存续作完成、以及文件库多次重开后原 `P` 与原完成链可查且各只完成一次、暂存未完成案不被计作完成。`call_chain/drill.py` 按 `fixtures/call-chain-drill.json` 的 26 步脚本在 SQLite 上执行同一时间线并逐断言校验，退出码 0 表示全部预期成立。

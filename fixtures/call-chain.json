@@ -1,13 +1,15 @@
 {
   "handlers": [
-    {"id":"open-local", "operation":"open", "input":"code", "output":"local-code", "behavior":"preserve", "rank":1,"enabled":true},
-    {"id":"open-canonical", "operation":"open", "input":"code", "output":"shared-code", "behavior":"preserve", "rank":2,"enabled":true},
-    {"id":"open-numeric", "operation":"open", "input":"code", "output":"shared-count", "behavior":"integer", "rank":3,"enabled":true},
-    {"id":"board-local", "operation":"board", "input":"local-code", "output":"local-code", "behavior":"preserve", "rank":1,"enabled":true},
-    {"id":"board-code", "operation":"board", "input":"shared-code", "output":"shared-code", "behavior":"preserve", "rank":2,"enabled":true},
-    {"id":"board-count", "operation":"board", "input":"shared-count", "output":"shared-count", "behavior":"preserve", "rank":3,"enabled":true},
-    {"id":"journal-code", "operation":"journal", "input":"shared-code", "output":"shared-code", "behavior":"preserve", "rank":1,"enabled":true},
-    {"id":"journal-count", "operation":"journal", "input":"shared-count", "output":"shared-count", "behavior":"preserve", "rank":2,"enabled":true}
+    {"id":"open-local", "operation":"open", "input":"code", "output":"local-code", "behavior":"preserve", "rank":1,"enabled":true, "namespaces":["本地"]},
+    {"id":"open-canonical", "operation":"open", "input":"code", "output":"shared-code", "behavior":"preserve", "rank":2,"enabled":true, "namespaces":["北","南"], "authorization":"preserve"},
+    {"id":"open-numeric", "operation":"open", "input":"code", "output":"shared-count", "behavior":"integer", "rank":3,"enabled":true, "namespaces":["北"], "authorization":"numeric"},
+    {"id":"board-local", "operation":"board", "input":"local-code", "output":"local-code", "behavior":"preserve", "rank":1,"enabled":true, "namespaces":["本地"]},
+    {"id":"board-code", "operation":"board", "input":"shared-code", "output":"shared-code", "behavior":"preserve", "rank":2,"enabled":true, "namespaces":["北"]},
+    {"id":"board-count", "operation":"board", "input":"shared-count", "output":"shared-count", "behavior":"preserve", "rank":3,"enabled":true, "namespaces":["北"]},
+    {"id":"board-code-south", "operation":"board", "input":"shared-code", "output":"shared-code", "behavior":"preserve", "rank":4,"enabled":true, "namespaces":["南"]},
+    {"id":"journal-code", "operation":"journal", "input":"shared-code", "output":"shared-code", "behavior":"preserve", "rank":1,"enabled":true, "namespaces":["北"]},
+    {"id":"journal-count", "operation":"journal", "input":"shared-count", "output":"shared-count", "behavior":"preserve", "rank":2,"enabled":true, "namespaces":["北"]},
+    {"id":"journal-code-south", "operation":"journal", "input":"shared-code", "output":"shared-code", "behavior":"preserve", "rank":5,"enabled":false, "namespaces":["南"]}
   ],
   "calls": [
     {"request":"P", "operation":"open", "value":{"type":"code","value":"007"}},
