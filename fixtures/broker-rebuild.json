@@ -1,0 +1,53 @@
+{
+  "id": "yard-partition-rebuild",
+  "description": "S1 carries K=booked@10 and J=ready@11; the old dashboard claimed S1 read ticket T-OLD at cut 12 and disconnected with partial import. S2 carries the K deletion barrier @14; the new dashboard completed through watermark 14 (K missing, J=ready@11). S3 carries K=reopened@19, applied downstream only later.",
+  "segments": [
+    {
+      "id": "S1",
+      "records": [
+        {"offset": 10, "key": "K", "value": "booked"},
+        {"offset": 11, "key": "J", "value": "ready"}
+      ]
+    },
+    {
+      "id": "S2",
+      "records": [
+        {"offset": 14, "key": "K", "value": null, "note": "deletion barrier / tombstone"}
+      ]
+    },
+    {
+      "id": "S3",
+      "records": [
+        {"offset": 19, "key": "K", "value": "reopened"}
+      ]
+    }
+  ],
+  "tickets": [
+    {
+      "id": "T-OLD",
+      "holder": "old-board",
+      "segment": "S1",
+      "claimed_at": 12,
+      "claim_tick": 12,
+      "status": "claimed",
+      "partial_import": true
+    }
+  ],
+  "readers": [
+    {"id": "NEW-BOARD", "kind": "dashboard", "watermark": 14}
+  ],
+  "grants": [
+    {
+      "id": "GRANT-DATA-01",
+      "granted_by": "data-owner",
+      "role": "data-owner",
+      "ticket": "T-OLD",
+      "scope": "migrate_ticket_across_deletion",
+      "authorized": true,
+      "target_cut": 14,
+      "crosses": {"key": "K", "barrier_offset": 14, "source_segment": "S2"},
+      "reason": "Data owner explicitly authorizes migrating the stale S1 ticket to the post-deletion baseline at 14; this is stronger than an ordinary reconnect."
+    }
+  ],
+  "contracts": ["redeem", "authorized_rebuild"]
+}

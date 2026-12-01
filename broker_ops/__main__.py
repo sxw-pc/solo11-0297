@@ -4,13 +4,14 @@ import json
 from pathlib import Path
 from .assignment import assign
 from .backpressure import allow
-from .compaction import compact
+from .compaction import compact, read_views, reclaim_plan, run_rebuild
 from .promotion import promote
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    commands = {'assign': assign, 'allow': allow, 'compact': compact, 'promote': promote}
+    commands = {'assign': assign, 'allow': allow, 'compact': compact, 'promote': promote,
+                'rebuild': run_rebuild, 'read': read_views, 'reclaim': reclaim_plan}
     parser.add_argument('operation', choices=commands)
     parser.add_argument('file', type=Path)
     args = parser.parse_args()

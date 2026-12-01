@@ -1,0 +1,30 @@
+{
+  "id": "broker-read-back",
+  "segments": [
+    {
+      "id": "S1",
+      "records": [
+        {"offset": 10, "key": "K", "value": "booked"},
+        {"offset": 11, "key": "J", "value": "ready"}
+      ]
+    },
+    {
+      "id": "S2",
+      "records": [
+        {"offset": 14, "key": "K", "value": null}
+      ]
+    },
+    {
+      "id": "S3",
+      "records": [
+        {"offset": 19, "key": "K", "value": "reopened"}
+      ]
+    }
+  ],
+  "views": [
+    {"id": "section-12-old-ticket-claim", "cut": 12, "keys": ["K", "J"]},
+    {"id": "section-14-new-watermark", "cut": 14, "keys": ["K", "J"]},
+    {"id": "section-19-after-reopen", "cut": 19, "keys": ["K", "J"]},
+    {"id": "ticket-T-OLD-at-12", "ticket": {"id": "T-OLD", "claimed_at": 12}, "keys": ["K", "J"]}
+  ]
+}

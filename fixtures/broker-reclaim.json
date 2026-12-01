@@ -1,0 +1,58 @@
+{
+  "id": "broker-whole-segment-reclaim",
+  "segments": [
+    {
+      "id": "S1",
+      "records": [
+        {"offset": 10, "key": "K", "value": "booked"},
+        {"offset": 11, "key": "J", "value": "ready"}
+      ]
+    },
+    {
+      "id": "S2",
+      "records": [
+        {"offset": 14, "key": "K", "value": null}
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "bad-partial-replacement-k-tombstone-only",
+      "cut": 14,
+      "source_ids": ["S1", "S2"],
+      "replacement": {
+        "id": "R-BAD",
+        "cut": 14,
+        "records": [
+          {"offset": 14, "key": "K", "value": null}
+        ]
+      }
+    },
+    {
+      "id": "spliced-booked-with-deletion",
+      "cut": 14,
+      "source_ids": ["S1", "S2"],
+      "replacement": {
+        "id": "R-SPLICED",
+        "cut": 14,
+        "records": [
+          {"offset": 10, "key": "K", "value": "booked"},
+          {"offset": 11, "key": "J", "value": "ready"}
+        ]
+      }
+    },
+    {
+      "id": "good-complete-barrier-replacement",
+      "cut": 14,
+      "source_ids": ["S1", "S2"],
+      "replacement": {
+        "id": "R-14",
+        "cut": 14,
+        "records": [
+          {"offset": 11, "key": "J", "value": "ready"},
+          {"offset": 14, "key": "K", "value": null}
+        ]
+      }
+    }
+  ]
+}
